@@ -230,6 +230,17 @@ html[data-theme="dark"] .hero-panel {
     linear-gradient(120deg, #111b2a 0%, #122434 52%, #102833 100%);
 }
 
+html[data-theme="dark"] .briefing-link {
+  border-color: #34445b;
+  background-color: #182232;
+  color: #e6edf6;
+}
+
+html[data-theme="dark"] .briefing-link:hover {
+  border-color: #0284c7;
+  color: #67e8f9;
+}
+
 html[data-theme="dark"] .hero-title,
 html[data-theme="dark"] .section-heading {
   color: #f1f5f9;

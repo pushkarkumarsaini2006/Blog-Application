@@ -3,7 +3,7 @@ import BlogLayout from "../../components/layouts/BlogLayout/BlogLayout";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
 import moment from "moment";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   LuGalleryVerticalEnd,
   LuLoaderCircle,
@@ -15,6 +15,7 @@ import useApiCall from "../../hooks/useApiCall";
 
 const BlogLandingPage = () => {
   const navigate = useNavigate();
+  const { hash } = useLocation();
 
   const [thoughtPostList, setThoughtPostList] = useState([]);
   const [thoughtPage, setThoughtPage] = useState(1);
@@ -94,6 +95,20 @@ const BlogLandingPage = () => {
     loadThoughtPosts(1);
   }, []);
 
+  useEffect(() => {
+    if (!hash) return;
+
+    const targetId = hash.slice(1);
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [hash]);
+
   const loadThoughtPosts = async (pageNumber = 1) => {
     try {
       setIsThoughtLoading(true);
@@ -148,7 +163,7 @@ const BlogLandingPage = () => {
         </a>
         <a
           href="#latest-news"
-          className="inline-flex items-center rounded-full border border-slate-300 bg-white/70 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-sky-600 hover:text-sky-700"
+          className="briefing-link inline-flex items-center rounded-full border border-slate-300 bg-white/70 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-sky-600 hover:text-sky-700"
         >
           Today’s technology briefing
         </a>
@@ -156,8 +171,7 @@ const BlogLandingPage = () => {
     </section>
 
     <div className="grid grid-cols-12 gap-6 lg:gap-8">
-        <div className="col-span-12 lg:col-span-9">
-          <section>
+          <section className="col-span-12 lg:col-span-9 lg:col-start-1 lg:row-start-1">
             <div className="mb-4 flex items-end justify-between gap-4">
               <div>
                 <p className="hero-eyebrow">Short reads</p>
@@ -239,7 +253,11 @@ const BlogLandingPage = () => {
             )}
           </section>
 
-          <section id="latest-articles" className="mt-12 scroll-mt-24">
+        <div className="col-span-12 lg:col-span-3 lg:col-start-10 lg:row-start-1">
+          <TrendingPostsSection />
+        </div>
+
+          <section id="latest-articles" className="col-span-12 mt-4 scroll-mt-24 lg:col-span-9 lg:col-start-1 lg:row-start-2 lg:mt-0">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <p className="hero-eyebrow">From the community</p>
@@ -304,11 +322,6 @@ const BlogLandingPage = () => {
             </div>
           )}
           </section>
-        </div>
-
-        <div className="col-span-12 lg:col-span-3">
-          <TrendingPostsSection />
-        </div>
       </div>
   </BlogLayout>;
 };

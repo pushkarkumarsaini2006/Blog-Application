@@ -31,7 +31,7 @@ const TrendingPostsSection = () => {
   }, []);
 
   return (
-    <aside id="latest-news" className="surface-card p-5 md:p-6">
+    <aside id="latest-news" className="surface-card scroll-mt-24 p-5 md:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
           <p className="hero-eyebrow">Daily briefing</p>
