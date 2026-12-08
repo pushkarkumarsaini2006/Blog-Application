@@ -18,6 +18,7 @@ The platform is suitable as a content hub for a technical team, developer commun
 ### Audience and publishing
 
 - Public landing page with blog, news, and thought content.
+- Professional editorial and administration interfaces with a persistent light/dark theme preference.
 - Search by title and content.
 - Tag-based discovery.
 - Pagination and load-more reading flows.
@@ -46,6 +47,7 @@ The platform is suitable as a content hub for a technical team, developer commun
 - Recent comments.
 - Tag usage aggregation.
 - Post management with create, edit, publish, save-as-draft, and delete actions.
+- Manual post management is limited to blog posts; daily thoughts and news are generated and published by scheduled jobs.
 - Comment management and moderation view.
 
 ### AI-assisted content operations
@@ -56,8 +58,10 @@ The AI layer is designed to accelerate editorial work while leaving final decisi
 - Technical post idea generation.
 - Suggested replies to comments.
 - Post title and summary generation.
+- Daily automated generation and publication of a moderated software-engineering thought through a Render Cron job.
+- Three daily, source-linked software and technology news posts, grounded with Gemini Google Search and screened for recency.
 
-The backend uses the Google GenAI SDK and can fall back to locally generated content when the configured Gemini provider is unavailable or returns unusable output.
+Interactive AI writing endpoints use the Google GenAI SDK and can fall back to locally generated content. Scheduled publishers require Gemini to be configured and stop without publishing when generation, source verification, freshness checks, or moderation fail.
 
 ## User Roles
 
@@ -65,7 +69,7 @@ The backend uses the Google GenAI SDK and can fall back to locally generated con
 | --- | --- |
 | Reader | Browse published content, search, filter by tag, view posts, like posts, read comments, and share content. |
 | Member | All reader capabilities, plus account access, post creation, comments, threaded replies, and AI-assisted writing actions. |
-| Administrator | Member capabilities, plus dashboard analytics, post operations, and comment management screens. |
+| Administrator | Member capabilities, plus dashboard analytics, blog-post management, and comment management screens. Automated thoughts and news are not editable or deletable through the authoring interface. |
 
 Administrator registration requires the configured `ADMIN_ACCESS_TOKEN`. Registration without that token creates a member account.
 
@@ -291,7 +295,7 @@ MONGO_URI=mongodb://127.0.0.1:27017/blog_application
 JWT_SECRET=replace-with-a-long-random-secret
 ADMIN_ACCESS_TOKEN=replace-with-an-administrator-registration-token
 GEMINI_API_KEY=replace-with-a-google-ai-studio-key
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-4-hydrogen
 FRONTEND_URL=http://localhost:5173
 FORCE_HTTPS=false
 ```
@@ -311,8 +315,10 @@ Only variables prefixed with `VITE_` are exposed to the browser. Never place `MO
 | `MONGO_URI` | Backend | Yes | MongoDB connection string. |
 | `JWT_SECRET` | Backend | Yes | Signs and verifies seven-day JWTs. |
 | `ADMIN_ACCESS_TOKEN` | Backend | For admin registration | Allows a registration request to create an administrator account. |
-| `GEMINI_API_KEY` | Backend | For provider-backed AI | Authenticates requests to Google GenAI. Local fallbacks remain available. |
+| `GEMINI_API_KEY` | Backend and both Render Cron jobs | Required for scheduled publishing; otherwise optional for interactive provider-backed AI | Authenticates requests to Google GenAI. Interactive endpoints may use local fallbacks, but scheduled publishers fail without this key. |
 | `GEMINI_MODEL` | Backend | No | Overrides the default Gemini model selection. |
+| `DAILY_THOUGHT_TIMEZONE` | Both Render Cron jobs | No | Timezone used to assign daily post dates; defaults to `Asia/Kolkata`. |
+| `DAILY_THOUGHT_TOPIC` | Render Cron job | No | Subject for daily generated thoughts; defaults to software engineering and technology. |
 | `FRONTEND_URL` | Backend | Production | Allowed deployed frontend origin for CORS. |
 | `PORT` | Backend | No | API port; defaults to the hosting platform's port or `5000` locally. |
 | `NODE_ENV` | Backend | No | Controls production behavior and error responses. |
@@ -405,6 +411,8 @@ Run from `frontend/blog-app`:
 The repository includes [`render.yaml`](render.yaml), which defines:
 
 - `blog-application-api`: Node web service rooted at `backend`.
+- `blog-daily-thought`: Cron job rooted at `backend`, scheduled daily at 00:00 Asia/Kolkata.
+- `blog-daily-news`: Cron job rooted at `backend`, scheduled daily at 00:15 Asia/Kolkata.
 - `blog-application-web`: static site rooted at `frontend/blog-app`.
 - API build command: `npm ci`.
 - API start command: `npm start`.
@@ -424,10 +432,11 @@ The repository includes [`render.yaml`](render.yaml), which defines:
    - `MONGO_URI`: the database connection string.
    - `JWT_SECRET`: a long, randomly generated secret.
    - `ADMIN_ACCESS_TOKEN`: a private administrator registration token.
-   - `GEMINI_API_KEY`: optional provider key.
+   - `GEMINI_API_KEY`: required for the daily thought and news Cron jobs; optional only if the API should use its local AI fallbacks.
    - `GEMINI_MODEL`: optional model override.
-5. Confirm the API health check returns HTTP 200.
-6. Open the frontend and verify registration, login, content loading, comments, AI actions, and media handling.
+5. Configure both `blog-daily-thought` and `blog-daily-news` Cron jobs with the same `MONGO_URI` and `GEMINI_API_KEY` values as the API service. The thought job publishes one moderated post per local calendar day. The news job publishes three recent, source-linked posts and stores the original source URL and publication date. Both use the earliest-created administrator as author and avoid duplicate daily posts.
+6. Confirm the API health check returns HTTP 200.
+7. Open the frontend, verify public content and admin blog-only publishing, and switch between light and dark themes.
 
 ### Media storage limitation
 

@@ -9,16 +9,19 @@ import {
   LuCheckCheck,
   LuGalleryVerticalEnd,
   LuHeart,
+  LuPlus,
 } from "react-icons/lu";
 import DashboardSummaryCard from "../../components/Cards/DashboardSummaryCard";
 import TagInsights from "../../components/Cards/TagInsights";
 import TopPostCard from "../../components/Cards/TopPostCard";
 import RecentCommentsList from "../../components/Cards/RecentCommentsList";
 import { useGreeting } from "../../utils/helper";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
   const { user } = useContext(UserContext);
   const greeting = useGreeting();
+  const navigate = useNavigate();
 
   const [dashboardData, setDashboardData] = useState(null);
   const [maxViews, setMaxViews] = useState(0);
@@ -48,20 +51,26 @@ const Dashboard = () => {
   return (
     <DashboardLayout activeMenu="Dashboard">
       {dashboardData && (
-        <>
-          <div className="bg-white p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50 mt-5">
+        <div className="mx-auto max-w-[1400px] space-y-6 py-7">
+          <header className="hero-panel flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <div className="col-span-3">
-                <h2 className="text-xl md:text-2xl font-medium">
-                  {greeting} {user.name}
-                </h2>
-                <p className="text-xs md:text-[13px] font-medium text-gray-400 mt-1.5">
-                  {moment().format("dddd MMM YYYY")}
-                </p>
-              </div>
+              <p className="hero-eyebrow">Editorial workspace</p>
+              <h1 className="hero-title mt-3 text-4xl md:text-5xl">
+                {greeting}, {user.name}
+              </h1>
+              <p className="mt-3 text-sm font-medium text-slate-500">
+                {moment().format("dddd, MMMM Do YYYY")}
+              </p>
             </div>
+            <button
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
+              onClick={() => navigate("/admin/create")}
+            >
+              <LuPlus aria-hidden="true" /> Write a blog post
+            </button>
+          </header>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 mt-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <DashboardSummaryCard
                 icon={<LuGalleryVerticalEnd />}
                 label="Total Posts"
@@ -93,21 +102,24 @@ const Dashboard = () => {
                 bgColor="bg-sky-100/60"
                 color="text-sky-500"
               />
-            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 my-4 md:my-6">
-            <div className="col-span-12 md:col-span-7 bg-white p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+            <section className="surface-card p-6 xl:col-span-7">
               <div className="flex items-center justify-between">
-                <h5 className="font-medium">Tag Insights</h5>
+                <div>
+                  <p className="hero-eyebrow">Audience interests</p>
+                  <h2 className="mt-1 text-lg font-bold text-slate-900">Tag insights</h2>
+                </div>
               </div>
 
               <TagInsights tagUsage={dashboardData?.tagUsage || []} />
-            </div>
+            </section>
 
-            <div className="col-span-12 md:col-span-5 bg-white p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50">
-              <div className="flex items-center justify-between">
-                <h5 className="font-medium">Top Posts</h5>
+            <section className="surface-card p-6 xl:col-span-5">
+              <div className="mb-3">
+                <p className="hero-eyebrow">Reader engagement</p>
+                <h2 className="mt-1 text-lg font-bold text-slate-900">Top posts</h2>
               </div>
 
                {dashboardData?.topPosts?.slice(0,3)?.map((post) => (
@@ -120,19 +132,20 @@ const Dashboard = () => {
                   maxViews={maxViews}
                 />
               ))}
-            </div>
+            </section>
 
-            <div className="col-span-12 bg-white p-6 rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50">
-              <div className="flex items-center justify-between">
-                <h5 className="font-medium">Recent Comments</h5>
+            <section className="surface-card p-6 xl:col-span-12">
+              <div className="mb-4">
+                <p className="hero-eyebrow">Community</p>
+                <h2 className="mt-1 text-lg font-bold text-slate-900">Recent comments</h2>
               </div>
 
               <RecentCommentsList
                 comments={dashboardData.recentComments || []}
               />
-            </div>
+            </section>
           </div>
-        </>
+        </div>
       )}
     </DashboardLayout>
   );

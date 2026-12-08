@@ -39,6 +39,13 @@ export const BLOG_NAVBAR_DATA = [
   },
   {
     id: "00",
+    label: "Latest News",
+    icon: LuGalleryVerticalEnd,
+    path: "/#latest-news",
+    hideForAdmin: true,
+  },
+  {
+    id: "01a",
     label: "Admin Dashboard",
     icon: LuLayoutDashboard,
     path: "/admin/dashboard",

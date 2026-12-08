@@ -13,6 +13,7 @@ import BlogPosts from "./pages/Admin/BlogPosts";
 import BlogPostEditor from "./pages/Admin/BlogPostEditor";
 import Comments from "./pages/Admin/Comments";
 import UserProvider from "./context/userContext";
+import ThemeProvider from "./context/ThemeProvider";
 import { validateEnvironment } from "./utils/environment";
 
 const App = () => {
@@ -22,17 +23,15 @@ const App = () => {
   }, []);
 
   return (
-    <UserProvider>
-      <div>
+    <ThemeProvider>
+      <UserProvider>
         <Router>
           <Routes>
-            {/* Default Route */}
             <Route path="/" element={<BlogLandingPage />} />
             <Route path="/:slug" element={<BlogPostView />} />
             <Route path="/tag/:tagName" element={<PostByTags />} />
             <Route path="/search" element={<SearchPosts />} />
 
-            {/* Admin Routes */}
             <Route element={<PrivateRoute allowedRoles={["admin"]} />}>
               <Route path="/admin/dashboard" element={<Dashboard />} />
               <Route path="/admin/posts" element={<BlogPosts />} />
@@ -51,7 +50,6 @@ const App = () => {
             <Route path="/admin-login" element={<AdminLogin />} />
           </Routes>
         </Router>
-
         <Toaster
           position="top-right"
           toastOptions={{
@@ -85,8 +83,8 @@ const App = () => {
             animation: "none", // Disable container animations
           }}
         />
-      </div>
-    </UserProvider>
+      </UserProvider>
+    </ThemeProvider>
   );
 };
 

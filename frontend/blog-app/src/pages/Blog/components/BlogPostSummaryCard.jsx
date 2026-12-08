@@ -18,7 +18,7 @@ const BlogPostSummaryCard = ({
   const isClickable = typeof onClick === "function";
 
   return  <div
-      className={`bg-white shadow-lg shadow-gray-100 rounded-xl overflow-hidden ${isClickable ? "cursor-pointer" : "cursor-default"}`}
+      className={`surface-card overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 ${isClickable ? "cursor-pointer" : "cursor-default"}`}
       onClick={isClickable ? onClick : undefined}
     >
       {showImage && (

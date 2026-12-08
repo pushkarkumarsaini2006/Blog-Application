@@ -24,11 +24,13 @@ import { getToastMessagesByType } from "../../utils/helper";
 import DeleteAlertContent from "../../components/DeleteAlertContent";
 import { useContext } from "react";
 import { UserContext } from "../../context/userContext";
+import ThemeContext from "../../context/themeContext";
 
 const BlogPostEditor = ({ isEdit }) => {
   const navigate = useNavigate();
   const { postSlug = "" } = useParams();
   const { user } = useContext(UserContext);
+  const { resolvedTheme } = useContext(ThemeContext);
 
   const getPostListPath = () => (user?.role === "admin" ? "/admin/posts" : "/");
 
@@ -91,12 +93,8 @@ const BlogPostEditor = ({ isEdit }) => {
   // Handle Blog Post Publish
   const handlePublish = async (isDraft) => {
     let coverImageUrl = "";
-    const requiresCoverImage =
-      postData.postType === "blog" || postData.postType === "news";
-    const requiresTitle = postData.postType !== "thought";
-    const requiresTags = postData.postType === "blog";
 
-    if (requiresTitle && !postData.title.trim()) {
+    if (!postData.title.trim()) {
       setError("Please enter a title.");
       return;
     }
@@ -106,17 +104,15 @@ const BlogPostEditor = ({ isEdit }) => {
     }
 
     if (!isDraft) {
-      if (requiresCoverImage) {
-        if (!isEdit && !postData.coverImageUrl) {
-          setError("Please select a cover image.");
-          return;
-        }
-        if (isEdit && !postData.coverImageUrl && !postData.coverPreview) {
-          setError("Please select a cover image.");
-          return;
-        }
+      if (!isEdit && !postData.coverImageUrl) {
+        setError("Please select a cover image.");
+        return;
       }
-      if (requiresTags && !postData.tags.length) {
+      if (isEdit && !postData.coverImageUrl && !postData.coverPreview) {
+        setError("Please select a cover image.");
+        return;
+      }
+      if (!postData.tags.length) {
         setError("Please add some tags.");
         return;
       }
@@ -135,10 +131,10 @@ const BlogPostEditor = ({ isEdit }) => {
 
       const reqPayload = {
         title: postData.title,
-        postType: postData.postType,
+        postType: "blog",
         content: postData.content,
         coverImageUrl,
-        tags: postData.postType === "blog" ? postData.tags : [],
+        tags: postData.tags,
         isDraft: isDraft ? true : false,
         generatedByAI: true,
       };
@@ -181,12 +177,17 @@ const BlogPostEditor = ({ isEdit }) => {
 
       if (response.data) {
         const data = response.data;
+        if (data.postType !== "blog") {
+          toast.error("Automated news and thoughts can’t be edited here.");
+          navigate(getPostListPath());
+          return;
+        }
 
         setPostData((prevState) => ({
           ...prevState,
           id: data._id,
           title: data.title,
-          postType: data.postType || "thought",
+          postType: "blog",
           content: data.content,
           coverPreview: data.coverImageUrl,
           tags: data.tags,
@@ -221,21 +222,10 @@ const BlogPostEditor = ({ isEdit }) => {
   }, [isEdit]);
 
   useEffect(() => {
-    if (isEdit) {
-      return;
-    }
-
-    if (postData.postType === "blog") {
+    if (!isEdit) {
       generatePostIdeas();
-      return;
     }
-
-    if (postData.postType === "news") {
-      setPostIdeas([]);
-    }
-  }, [isEdit, postData.postType]);
-
-  const isThoughtPost = postData.postType === "thought";
+  }, [isEdit]);
 
   return (
     <DashboardLayout activeMenu="Create Post">
@@ -243,8 +233,8 @@ const BlogPostEditor = ({ isEdit }) => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 my-4">
           <div className="form-card p-6 col-span-12 md:col-span-8">
             <div className="flex items-center justify-between">
-              <h2 className="text-base md:text-lg font-medium">
-                {!isEdit ? "Add New Post" : "Edit Post"}
+              <h2 className="text-base md:text-lg font-semibold">
+                {!isEdit ? "Write a blog post" : "Edit blog post"}
               </h2>
 
               <div className="flex items-center gap-3">
@@ -285,61 +275,36 @@ const BlogPostEditor = ({ isEdit }) => {
 
             {error && <p className="text-red-500 text-xs pb-2.5">{error}</p>}
 
-            {!isThoughtPost && (
-              <div className="mt-4">
+            <div className="mt-4">
                 <label className="text-xs font-medium text-slate-600">
                   Post Title
                 </label>
 
                 <input
-                  placeholder={
-                    postData.postType === "news"
-                      ? "Enter news headline"
-                      : "How to Build a MERN App"
-                  }
+                  placeholder="Write a clear, descriptive title"
                   className="form-input"
                   value={postData.title}
                   onChange={({ target }) =>
                     handleValueChange("title", target.value)
                   }
                 />
-              </div>
-            )}
-
-            <div className="mt-4">
-              <label className="text-xs font-medium text-slate-600">
-                Post Type
-              </label>
-              <select
-                className="form-input"
-                value={postData.postType}
-                onChange={({ target }) =>
-                  handleValueChange("postType", target.value)
-                }
-              >
-                <option value="blog">Blog</option>
-                <option value="thought">Thought</option>
-                <option value="news">News</option>
-              </select>
             </div>
 
-            {!isThoughtPost && (
-              <div className="mt-4">
+            <div className="mt-4">
                 <CoverImageSelector
                   image={postData.coverImageUrl}
                   setImage={(value) => handleValueChange("coverImageUrl", value)}
                   preview={postData.coverPreview}
                   setPreview={(value) => handleValueChange("coverPreview", value)}
                 />
-              </div>
-            )}
+            </div>
 
             <div className="mt-3">
               <label className="text-xs font-medium text-slate-600">
                 Content
               </label>
 
-              <div data-color-mode="light" className="mt-3">
+              <div data-color-mode={resolvedTheme} className="mt-3">
                 <MDEditor
                   value={postData.content}
                   onChange={(data) => {
@@ -363,8 +328,7 @@ const BlogPostEditor = ({ isEdit }) => {
               </div>
             </div>
 
-            {postData.postType === "blog" && (
-              <div className="mt-3">
+            <div className="mt-3">
                 <label className="text-xs font-medium text-slate-600">Tags</label>
 
                 <TagInput
@@ -373,11 +337,10 @@ const BlogPostEditor = ({ isEdit }) => {
                     handleValueChange("tags", data);
                   }}
                 />
-              </div>
-            )}
+            </div>
           </div>
 
-          {!isEdit && postData.postType === "blog" && (
+          {!isEdit && (
             <div className="form-card col-span-12 md:col-span-4 p-0">
               <div className="flex items-center justify-between px-6 pt-6">
                 <h4 className="text-sm md:text-base font-medium inline-flex items-center gap-2">

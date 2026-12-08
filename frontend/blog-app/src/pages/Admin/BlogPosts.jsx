@@ -34,6 +34,7 @@ const BlogPosts = () => {
       const response = await axiosInstance.get(API_PATHS.POSTS.GET_ALL, {
         params: {
           status: filterStatus.toLowerCase(),
+          postType: "blog",
           page: pageNumber,
         },
       });
@@ -95,7 +96,10 @@ const BlogPosts = () => {
     <DashboardLayout activeMenu="Create Post">
       <div className="w-auto sm:max-w-[900px] mx-auto">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold mt-5 mb-5">Blog Posts</h2>
+          <div>
+            <p className="hero-eyebrow">Editorial workspace</p>
+            <h1 className="section-heading mt-1 mb-5">Blog posts</h1>
+          </div>
 
           <button
             className="btn-small"

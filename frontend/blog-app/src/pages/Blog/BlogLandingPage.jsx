@@ -130,10 +130,41 @@ const BlogLandingPage = () => {
     navigate(`/${post.slug}`);
   };
   return <BlogLayout>
-    <div className="grid grid-cols-12 gap-5">
-        <div className="col-span-12 md:col-span-9">
-          <div>
-            <h4 className="text-lg text-black font-semibold mb-4">Thoughts</h4>
+    <section className="hero-panel mb-9 md:mb-12">
+      <p className="hero-eyebrow">Ideas for people building what’s next</p>
+      <h1 className="hero-title mt-4">
+        Engineering insight. <span className="text-sky-700">Without the noise.</span>
+      </h1>
+      <p className="hero-copy mt-5">
+        Practical perspectives on software, systems, and the technology shaping
+        how we work.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <a
+          href="#latest-articles"
+          className="inline-flex items-center rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
+        >
+          Explore articles
+        </a>
+        <a
+          href="#latest-news"
+          className="inline-flex items-center rounded-full border border-slate-300 bg-white/70 px-6 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-sky-600 hover:text-sky-700"
+        >
+          Today’s technology briefing
+        </a>
+      </div>
+    </section>
+
+    <div className="grid grid-cols-12 gap-6 lg:gap-8">
+        <div className="col-span-12 lg:col-span-9">
+          <section>
+            <div className="mb-4 flex items-end justify-between gap-4">
+              <div>
+                <p className="hero-eyebrow">Short reads</p>
+                <h2 className="section-heading mt-1">Daily thoughts</h2>
+              </div>
+              <span className="hidden text-sm text-slate-500 sm:block">Small ideas, worth a pause.</span>
+            </div>
             {thoughtPostList.length > 0 && (
               <FeaturedBlogPost
                 title={thoughtPostList[0].title}
@@ -149,6 +180,7 @@ const BlogLandingPage = () => {
                 }
                 authorName={thoughtPostList[0].author?.name || "Anonymous"}
                 authProfileImg={thoughtPostList[0].author?.profileImageUrl || ""}
+                onClick={() => handleClick(thoughtPostList[0])}
               />
             )}
 
@@ -205,9 +237,16 @@ const BlogLandingPage = () => {
                 )}
               </div>
             )}
-          </div>
+          </section>
 
-          <h4 className="text-lg text-black font-semibold mt-10 mb-4">Blog</h4>
+          <section id="latest-articles" className="mt-12 scroll-mt-24">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+              <p className="hero-eyebrow">From the community</p>
+              <h2 className="section-heading mt-1">Latest articles</h2>
+            </div>
+            <span className="hidden text-sm text-slate-500 sm:block">Ideas, explained with care.</span>
+          </div>
           {blogPostList.length > 0 && (
             <FeaturedBlogPost
               title={blogPostList[0].title}
@@ -264,9 +303,10 @@ const BlogLandingPage = () => {
               </button>
             </div>
           )}
+          </section>
         </div>
 
-        <div className="col-span-12 md:col-span-3">
+        <div className="col-span-12 lg:col-span-3">
           <TrendingPostsSection />
         </div>
       </div>

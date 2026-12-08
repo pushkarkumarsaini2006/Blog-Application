@@ -13,12 +13,6 @@ const generateSlug = (value = "") =>
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "");
 
-const getThoughtTitleFromContent = (content = "") => {
-  const plain = content.replace(/[#*_`>[\]()]/g, " ").replace(/\s+/g, " ").trim();
-  const words = plain.split(" ").filter(Boolean).slice(0, 8);
-  return words.length ? words.join(" ") : "Quick Thought";
-};
-
 const getUniqueSlug = async (baseTitle) => {
   const baseSlug = generateSlug(baseTitle) || `post-${Date.now()}`;
   let slug = baseSlug;
@@ -48,14 +42,17 @@ const createPost = async (req, res) => {
     } =
       req.body;
 
-    const normalizedPostType = ["blog", "news", "thought"].includes(postType)
-      ? postType
-      : "thought";
+    if (postType && postType !== "blog") {
+      return res.status(400).json({
+        message: "Only blog posts can be created through the authoring interface.",
+      });
+    }
 
-    const normalizedTitle =
-      normalizedPostType === "thought"
-        ? (title || "").trim() || getThoughtTitleFromContent(content)
-        : (title || "").trim();
+    const normalizedPostType = "blog";
+    const normalizedTitle = (title || "").trim();
+    if (!normalizedTitle) {
+      return res.status(400).json({ message: "A blog post title is required." });
+    }
 
     const slug = await getUniqueSlug(normalizedTitle);
 
@@ -105,9 +102,15 @@ const updatePost = async (req, res) => {
     const post = await BlogPost.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Post not found" });
 
+    if (post.postType !== "blog") {
+      return res.status(403).json({
+        message: "Automated news and thought posts cannot be edited here.",
+      });
+    }
+
     if (
       post.author.toString() !== req.user._id.toString() &&
-      !req.user.isAdmin
+      req.user.role !== "admin"
     ) {
       return res
         .status(403)
@@ -116,6 +119,12 @@ const updatePost = async (req, res) => {
 
     const updatedData = req.body;
     const previousType = post.postType;
+    if (updatedData.postType && updatedData.postType !== "blog") {
+      return res.status(400).json({
+        message: "Post type cannot be changed from blog.",
+      });
+    }
+    updatedData.postType = "blog";
 
     if (!updatedData.isDraft) {
       const moderation = getContentModerationResult(`${updatedData.title || post.title} ${updatedData.content || post.content}`);
@@ -160,6 +169,21 @@ const deletePost = async (req, res) => {
  try {
     const post = await BlogPost.findById(req.params.id);
     if (!post) return res.status(404).json({ message: "Post not found" });
+
+    if (post.postType !== "blog") {
+      return res.status(403).json({
+        message: "Automated news and thought posts cannot be deleted here.",
+      });
+    }
+
+    if (
+      post.author.toString() !== req.user._id.toString() &&
+      req.user.role !== "admin"
+    ) {
+      return res
+        .status(403)
+        .json({ message: "Not authorized to delete this post" });
+    }
 
     const sourcePostId = post._id;
 
@@ -211,11 +235,15 @@ const getAllPosts = async (req, res) => {
         select: "name profileImageUrl",
       });
 
+      const countFilter =
+        postType === "blog" || postType === "news" || postType === "thought"
+          ? { postType }
+          : {};
       const [totalCount, allCount, publishedCount, draftCount] = await Promise.all([
         BlogPost.countDocuments(filter),
-        BlogPost.countDocuments(),
-        BlogPost.countDocuments({ isDraft: false }),
-        BlogPost.countDocuments({ isDraft: true }),
+          BlogPost.countDocuments(countFilter),
+          BlogPost.countDocuments({ ...countFilter, isDraft: false }),
+          BlogPost.countDocuments({ ...countFilter, isDraft: true }),
       ]);
 
       return res.json({
@@ -234,16 +262,24 @@ const getAllPosts = async (req, res) => {
     // Fetch paginated posts
     const posts = await BlogPost.find(filter)
       .populate("author", "name profileImageUrl")
-      .sort({ updatedAt: -1 })
+      .sort(
+        postType === "news"
+          ? { createdAt: -1, slug: 1 }
+          : { updatedAt: -1, _id: -1 }
+      )
       .skip(skip)
       .limit(limit);
 
     // Count totals for pagination and tab counts
+    const countFilter =
+      postType === "blog" || postType === "news" || postType === "thought"
+        ? { postType }
+        : {};
     const [totalCount, allCount, publishedCount, draftCount] = await Promise.all([
       BlogPost.countDocuments(filter), // for pagination of current tab
-      BlogPost.countDocuments(),
-      BlogPost.countDocuments({ isDraft: false }),
-      BlogPost.countDocuments({ isDraft: true }),
+      BlogPost.countDocuments(countFilter),
+      BlogPost.countDocuments({ ...countFilter, isDraft: false }),
+      BlogPost.countDocuments({ ...countFilter, isDraft: true }),
     ]);
 
     res.json({

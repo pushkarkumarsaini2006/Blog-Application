@@ -4,10 +4,10 @@ import Footer from '../Footer'
 
 const BlogLayout = ({children, activeMenu}) => {
   return (
-    <div className="bg-white pb-14">
+    <div className="min-h-screen">
       <BlogNavbar activeMenu={activeMenu} />
 
-      <div className="container mx-auto px-5 md:px-0 mt-10">{children}</div>
+      <main className="container mx-auto mt-8 px-5 md:mt-12 md:px-8">{children}</main>
 
       <Footer />
     </div>

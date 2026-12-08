@@ -7,8 +7,8 @@ const {
 
 const AI_MODEL_CANDIDATES = [
   process.env.GEMINI_MODEL,
-  "gemini-2.0-flash",
-  "gemini-1.5-flash",
+  "gemini-4-hydrogen",
+  "gemini-3.5-flash-lite",
 ].filter(Boolean);
 
 const getAIClient = () => {

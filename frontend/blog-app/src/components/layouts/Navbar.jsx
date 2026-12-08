@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import { Link, useLocation } from "react-router-dom";
+import { LuBookOpen } from "react-icons/lu";
 import SideMenu from "./SideMenu";
 import { ARIA_LABELS } from "../../utils/config";
 
-import LOGO from "../../assets/logo.svg";
+import ThemeToggle from "../ThemeToggle";
 
 const Navbar = ({ activeMenu }) => {
   const [openSideMenu, setOpenSideMenu] = useState(false);
@@ -15,9 +16,10 @@ const Navbar = ({ activeMenu }) => {
     { label: "Admin Dashboard", path: "/admin/dashboard" },
   ];
 
-  return <div className="flex gap-5 bg-white border boredr-b border-gray-200/50 backdrop-blur-[2px] py-4 px-7 sticky top-0 z-30">
+  return <header className="site-header sticky top-0 z-30 border-b border-gray-200/50 bg-white/95 backdrop-blur-xl">
+    <div className="flex min-h-[76px] items-center gap-5 px-5 md:px-8">
       <button
-        className="block lg:hidden text-black -mt-1"
+        className="block text-black -mt-1 lg:hidden"
         onClick={() => {
           setOpenSideMenu(!openSideMenu);
         }}
@@ -32,10 +34,15 @@ const Navbar = ({ activeMenu }) => {
       </button>
 
       <Link to="/" className="shrink-0">
-        <img src={LOGO} alt="logo" className="h-[24px] md:h-[26px]" />
+        <span className="site-brand">
+          <span className="site-brand-mark" aria-hidden="true">
+            <LuBookOpen />
+          </span>
+          <span>Admin Studio</span>
+        </span>
       </Link>
 
-      <div className="hidden md:flex items-center gap-2 ml-auto">
+      <div className="ml-auto hidden items-center gap-2 md:flex">
         {navLinks.map((item) => {
           const isActive =
             location.pathname === item.path ||
@@ -47,8 +54,8 @@ const Navbar = ({ activeMenu }) => {
               to={item.path}
               className={`text-sm font-medium px-3 py-1.5 rounded-full transition-colors ${
                 isActive
-                  ? "bg-sky-100 text-sky-700"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-sky-100 text-sky-800"
+                  : "text-slate-600 hover:bg-slate-100"
               }`}
             >
               {item.label}
@@ -58,11 +65,13 @@ const Navbar = ({ activeMenu }) => {
       </div>
 
       {openSideMenu && (
-        <div className="fixed top-[61px] -ml-4 bg-white">
+        <div className="fixed inset-x-0 top-[76px] bg-white shadow-xl lg:hidden">
           <SideMenu activeMenu={activeMenu} setOpenSideMenu={setOpenSideMenu} />
         </div>
       )}
+      <ThemeToggle />
     </div>
+    </header>
 };
 
 export default Navbar;

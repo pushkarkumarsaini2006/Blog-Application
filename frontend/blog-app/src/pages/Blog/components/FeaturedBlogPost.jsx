@@ -16,7 +16,7 @@ const FeaturedBlogPost = ({
   const isClickable = typeof onClick === "function";
 
   return <div
-      className={`grid grid-cols-12 bg-white shadow-lg shadow-gray-100 rounded-xl overflow-hidden ${isClickable ? "cursor-pointer" : "cursor-default"}`}
+      className={`surface-card grid grid-cols-12 overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 ${isClickable ? "cursor-pointer" : "cursor-default"}`}
       onClick={isClickable ? onClick : undefined}
     >
       {showImage && (

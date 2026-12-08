@@ -22,7 +22,47 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-2.0-flash
+        value: gemini-4-hydrogen
+
+  - type: cron
+    name: blog-daily-thought
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node scripts/generateDailyThought.js
+    schedule: "30 18 * * *"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DAILY_THOUGHT_TIMEZONE
+        value: Asia/Kolkata
+      - key: DAILY_THOUGHT_TOPIC
+        value: Software engineering and technology
+      - key: MONGO_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+
+  - type: cron
+    name: blog-daily-news
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node scripts/generateDailyNews.js
+    schedule: "45 18 * * *"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DAILY_THOUGHT_TIMEZONE
+        value: Asia/Kolkata
+      - key: MONGO_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
 
   - type: web
     name: blog-application-web

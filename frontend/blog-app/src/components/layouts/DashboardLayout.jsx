@@ -6,16 +6,18 @@ import Footer from "./Footer";
 
 const DashboardLayout = ({ children, activeMenu }) => {
   const { user } = useContext(UserContext);
-  return  <div className="">
+  return  <div className="min-h-screen">
       <Navbar activeMenu={activeMenu} />
 
       {user && (
-        <div className="flex">
-          <div className="max-[1080px]:hidden">
+        <div className="mx-auto flex max-w-[1680px]">
+          <aside className="hidden shrink-0 lg:block">
             <SideMenu activeMenu={activeMenu} setOpenSideMenu={()=>{}} />
-          </div>
+          </aside>
 
-          <div className="grow mx-5 pb-12">{children}</div>
+          <main className="min-w-0 grow px-4 pb-12 sm:px-6 lg:px-9">
+            {children}
+          </main>
         </div>
       )}
 

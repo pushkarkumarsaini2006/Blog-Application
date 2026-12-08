@@ -12,6 +12,9 @@ const BlogPostSchema = new mongoose.Schema(
       content: { type: String, required: true }, // markdown
       coverImageUrl: { type: String, default: null },
       tags: [{ type: String }],
+      sourceName: { type: String, default: null },
+      sourceUrl: { type: String, default: null },
+      sourcePublishedAt: { type: Date, default: null },
       author: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
       isDraft: { type: Boolean, default: false },
       views: { type: Number, default: 0 },

@@ -3,6 +3,7 @@ import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
 import moment from "moment";
 import {
+  LuArrowUpRight,
   LuCircleAlert,
   LuDot,
   LuSparkles,
@@ -170,6 +171,11 @@ const BlogPostView = () => {
               </h1>
 
               <div className="flex items-center gap-1 flex-wrap mt-3 mb-5">
+                {blogPostData.postType === "news" && (
+                  <span className="rounded-full bg-sky-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-sky-800">
+                    Technology news
+                  </span>
+                )}
                 <span className="text-[13px] text-gray-500 font-medium">
                   {moment(blogPostData.updatedAt || "").format("Do MMM YYYY")}
                 </span>
@@ -201,11 +207,39 @@ const BlogPostView = () => {
                 </button>
               </div>
 
-              <img
-                src={getFullImageUrl(blogPostData.coverImageUrl || "")}
-                alt={blogPostData.title}
-                className="w-full h-96 object-cover mb-6 rounded-lg"
-              />
+              {blogPostData.postType === "news" && blogPostData.sourceUrl && (
+                <aside className="surface-card mb-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="hero-eyebrow">Original reporting</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-800">
+                      {blogPostData.sourceName || "Source"} · Published{" "}
+                      {moment(blogPostData.sourcePublishedAt || blogPostData.createdAt).format("Do MMM YYYY")}
+                    </p>
+                  </div>
+                  <a
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700 hover:text-sky-900"
+                    href={blogPostData.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Read the original report <LuArrowUpRight aria-hidden="true" />
+                  </a>
+                </aside>
+              )}
+
+              {blogPostData.coverImageUrl ? (
+                <img
+                  src={getFullImageUrl(blogPostData.coverImageUrl)}
+                  alt={blogPostData.title}
+                  className="mb-6 h-64 w-full rounded-2xl object-cover md:h-96"
+                />
+              ) : blogPostData.postType === "news" ? (
+                <div className="mb-6 flex min-h-40 items-end rounded-2xl bg-linear-to-br from-slate-900 via-slate-800 to-cyan-900 p-7 text-white md:min-h-56">
+                  <p className="max-w-2xl text-2xl font-semibold leading-tight md:text-3xl">
+                    The latest in software and technology
+                  </p>
+                </div>
+              ) : null}
 
               <div>
                 <MarkdownContent
