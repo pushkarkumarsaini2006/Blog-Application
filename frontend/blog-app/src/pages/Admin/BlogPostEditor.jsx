@@ -159,7 +159,13 @@ const BlogPostEditor = ({ isEdit }) => {
         navigate(getPostListPath());
       }
     } catch (error) {
-      setError("Failed to publish blog post. Please try again.");
+      const serverMessage = error.response?.data?.message;
+      const moderationIssues = error.response?.data?.details;
+      setError(
+        moderationIssues?.length
+          ? `${serverMessage || "Unable to publish post."} ${moderationIssues.join(" ")}`
+          : serverMessage || "Failed to publish blog post. Please try again."
+      );
       console.error("Error publishing blog post:", error);
     } finally {
       setLoading(false);

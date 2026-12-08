@@ -35,11 +35,20 @@ process.on('unhandledRejection', (err) => {
 });
 
 // Keep the production frontend origin configurable so preview and redeploy URLs do not require code changes.
+const normalizeOrigin = (origin) =>
+  origin.trim().replace(/\/+$/, "");
+
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  process.env.CORS_ORIGINS,
+  "https://blog-application-1-ndwk.onrender.com",
   "http://localhost:3000",
   "http://localhost:5173"
-].filter(Boolean);
+]
+  .filter(Boolean)
+  .flatMap((value) => value.split(","))
+  .map(normalizeOrigin)
+  .filter(Boolean);
 
 console.log("Allowed CORS origins:", allowedOrigins);
 
@@ -50,7 +59,9 @@ app.use(
       // Allow requests with no origin (like mobile apps, curl, etc.)
       if (!origin) return callback(null, true);
       
-      if (allowedOrigins.includes(origin)) {
+      const normalizedOrigin = normalizeOrigin(origin);
+
+      if (allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
       

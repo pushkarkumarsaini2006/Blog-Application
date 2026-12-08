@@ -10,7 +10,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: FRONTEND_URL
-        sync: false
+        value: https://blog-application-1-ndwk.onrender.com
+      - key: CORS_ORIGINS
+        value: https://blog-application-1-ndwk.onrender.com
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET

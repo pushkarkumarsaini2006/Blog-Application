@@ -12,9 +12,6 @@ const SPAM_KEYWORDS = [
   "earn money fast",
   "telegram",
   "whatsapp",
-  "http://",
-  "https://",
-  "www.",
 ];
 
 const PROFANITY_KEYWORDS = [
@@ -29,6 +26,12 @@ const PROFANITY_KEYWORDS = [
 ];
 
 const normalize = (value = "") => String(value || "").toLowerCase().trim();
+
+const keywordPattern = (keyword) => {
+  const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const boundary = /^[a-z0-9]+$/i.test(keyword) ? "\\b" : "";
+  return new RegExp(`${boundary}${escapedKeyword}${boundary}`, "i");
+};
 
 const countMatches = (value, regex) => {
   const matches = String(value || "").match(regex);
@@ -51,11 +54,11 @@ const getContentModerationResult = (input = "") => {
     issues.push("Please do not include multiple links.");
   }
 
-  if (SPAM_KEYWORDS.some((keyword) => text.includes(keyword))) {
+  if (SPAM_KEYWORDS.some((keyword) => keywordPattern(keyword).test(text))) {
     issues.push("Content looks promotional or spam-like.");
   }
 
-  if (PROFANITY_KEYWORDS.some((keyword) => text.includes(keyword))) {
+  if (PROFANITY_KEYWORDS.some((keyword) => keywordPattern(keyword).test(text))) {
     issues.push("Content contains disallowed language.");
   }
 
