@@ -39,11 +39,20 @@ services:
       - key: DAILY_THOUGHT_TOPIC
         value: Software engineering and technology
       - key: MONGO_URI
-        sync: false
+        fromService:
+          type: web
+          name: blog-application-api
+          envVarKey: MONGO_URI
       - key: GEMINI_API_KEY
-        sync: false
+        fromService:
+          type: web
+          name: blog-application-api
+          envVarKey: GEMINI_API_KEY
       - key: GEMINI_MODEL
-        value: gemini-4-hydrogen
+        fromService:
+          type: web
+          name: blog-application-api
+          envVarKey: GEMINI_MODEL
 
   - type: cron
     name: blog-daily-news
@@ -58,11 +67,20 @@ services:
       - key: DAILY_THOUGHT_TIMEZONE
         value: Asia/Kolkata
       - key: MONGO_URI
-        sync: false
+        fromService:
+          type: web
+          name: blog-application-api
+          envVarKey: MONGO_URI
       - key: GEMINI_API_KEY
-        sync: false
+        fromService:
+          type: web
+          name: blog-application-api
+          envVarKey: GEMINI_API_KEY
       - key: GEMINI_MODEL
-        value: gemini-4-hydrogen
+        fromService:
+          type: web
+          name: blog-application-api
+          envVarKey: GEMINI_MODEL
 
   - type: web
     name: blog-application-web

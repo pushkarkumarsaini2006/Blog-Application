@@ -316,7 +316,7 @@ Only variables prefixed with `VITE_` are exposed to the browser. Never place `MO
 | `JWT_SECRET` | Backend | Yes | Signs and verifies seven-day JWTs. |
 | `ADMIN_ACCESS_TOKEN` | Backend | For admin registration | Allows a registration request to create an administrator account. |
 | `GEMINI_API_KEY` | Backend and both Render Cron jobs | Required for scheduled publishing; otherwise optional for interactive provider-backed AI | Authenticates requests to Google GenAI. Interactive endpoints may use local fallbacks, but scheduled publishers fail without this key. |
-| `GEMINI_MODEL` | Backend | No | Overrides the default Gemini model selection. |
+| `GEMINI_MODEL` | Backend and both Render Cron jobs | No | Overrides the default Gemini model selection; the Cron jobs reference the API service value. |
 | `DAILY_THOUGHT_TIMEZONE` | Both Render Cron jobs | No | Timezone used to assign daily post dates; defaults to `Asia/Kolkata`. |
 | `DAILY_THOUGHT_TOPIC` | Render Cron job | No | Subject for daily generated thoughts; defaults to software engineering and technology. |
 | `FRONTEND_URL` | Backend | Production | Allowed deployed frontend origin for CORS. |
@@ -434,9 +434,10 @@ The repository includes [`render.yaml`](render.yaml), which defines:
    - `ADMIN_ACCESS_TOKEN`: a private administrator registration token.
    - `GEMINI_API_KEY`: required for the daily thought and news Cron jobs; optional only if the API should use its local AI fallbacks.
    - `GEMINI_MODEL`: optional model override.
-5. Configure both `blog-daily-thought` and `blog-daily-news` Cron jobs with the same `MONGO_URI` and `GEMINI_API_KEY` values as the API service. The thought job publishes one moderated post per local calendar day. The news job publishes three recent, source-linked posts and stores the original source URL and publication date. Both use the earliest-created administrator as author and avoid duplicate daily posts.
-6. Confirm the API health check returns HTTP 200.
-7. Open the frontend, verify public content and admin blog-only publishing, and switch between light and dark themes.
+5. Sync the Render Blueprint so both Cron jobs are created or updated. Their `MONGO_URI`, `GEMINI_API_KEY`, and `GEMINI_MODEL` values are references to the API service variables, so configure those values only on the API service.
+6. Confirm the API health check returns HTTP 200 and that an administrator account exists. Both jobs use the earliest-created administrator as author.
+7. Run each Cron job once from the Render Dashboard to verify configuration and publish the initial content. After that, the thought job publishes one moderated post per local calendar day, and the news job publishes three recent, source-linked posts with their original source URL and publication date. Both jobs avoid duplicate daily posts.
+8. Open the frontend, verify public content and admin blog-only publishing, and switch between light and dark themes.
 
 ### Media storage limitation
 
